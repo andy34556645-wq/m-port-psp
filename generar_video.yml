@@ -1,0 +1,32 @@
+name: Generar Short MP4
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias y ffmpeg
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+
+      - name: Renderizar short_oso.mp4
+        run: python generar_short.py
+
+      - name: Subir MP4 descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-oso-mp4
+          path: short_oso.mp4
